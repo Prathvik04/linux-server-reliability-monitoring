@@ -153,10 +153,3 @@ Not tested before delivery (do these on your machine and note the results):
 - **Grafana shows "No data":** check the Prometheus target first; the dashboard just queries Prometheus.
 - **Recovery cannot restart the container:** confirm `/var/run/docker.sock` exists and the container is named `sysmon-demo-web`.
 
-## Resume entry (keep only what you ran and verified)
-
-**Linux Server Reliability & Monitoring System** | Python, Linux, Prometheus, Grafana, Docker, Bash
-- Built a Python monitoring agent exposing CPU, memory, disk, network, process and service-health metrics to Prometheus.
-- Created Grafana dashboards and Prometheus alert rules (including predictive disk-full alerts) for resource exhaustion and service failures.
-- Implemented an allow-listed automated recovery service with restart limits and a CSV incident log (timestamp, severity, status, time to recover).
-- Validated the system with scripted failure scenarios: CPU saturation, memory pressure, disk exhaustion, service crash and log error bursts.
