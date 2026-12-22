@@ -1,0 +1,84 @@
+groups:
+  - name: sysmon-resources
+    rules:
+      - alert: HighCPU
+        expr: sysmon_cpu_percent > 85
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High CPU usage ({{ $value | printf "%.0f" }}%)'
+          description: "CPU above 85% for 30s. Check the top-processes panel to find the culprit."
+
+      - alert: HighMemory
+        expr: sysmon_memory_percent > 85
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High memory usage ({{ $value | printf "%.0f" }}%)'
+          description: "Memory above 85% for 30s. Risk of OOM kills."
+
+      - alert: CriticalMemory
+        expr: sysmon_memory_percent > 95
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Memory nearly exhausted ({{ $value | printf "%.0f" }}%)'
+          description: "Memory above 95%. The kernel OOM killer is likely to act."
+
+      - alert: DiskAlmostFull
+        expr: sysmon_disk_used_percent > 85
+        for: 15s
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Disk {{ $labels.path }} is {{ $value | printf "%.0f" }}% full'
+          description: "Filesystem usage above 85%."
+
+      - alert: DiskCritical
+        expr: sysmon_disk_used_percent > 95
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: 'Disk {{ $labels.path }} is {{ $value | printf "%.0f" }}% full'
+          description: "Filesystem usage above 95%. Writes will start failing."
+
+      - alert: DiskWillFillSoon
+        expr: predict_linear(sysmon_disk_free_bytes[5m], 3600) < 0 and sysmon_disk_used_percent > 50
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disk {{ $labels.path }} is predicted to fill within 1 hour"
+          description: "Linear extrapolation of the last 5 minutes of free space hits zero within an hour."
+
+  - name: sysmon-reliability
+    rules:
+      - alert: ServiceDown
+        expr: sysmon_service_up == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.service }} is down"
+          description: "The {{ $labels.type }} health check for {{ $labels.service }} has been failing for 15s."
+
+      - alert: LogErrorBurst
+        expr: increase(sysmon_log_errors_total[1m]) > 5
+        labels:
+          severity: warning
+        annotations:
+          summary: 'More than 5 error lines in {{ $labels.file }} within a minute'
+          description: "Burst of ERROR/failed/critical lines detected in the log."
+
+      - alert: ExporterDown
+        expr: up{job="sysmon-agent"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Monitoring agent is unreachable"
+          description: "Prometheus cannot scrape the sysmon agent. Monitoring is blind until it is back."

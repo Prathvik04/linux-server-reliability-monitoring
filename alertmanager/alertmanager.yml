@@ -1,0 +1,20 @@
+route:
+  receiver: recovery-webhook
+  group_by: [alertname, service, path]
+  group_wait: 5s
+  group_interval: 15s
+  repeat_interval: 1h
+
+receivers:
+  # Every alert (and its resolution) goes to the recovery/incident service.
+  - name: recovery-webhook
+    webhook_configs:
+      - url: http://recovery:5001/alert
+        send_resolved: true
+
+  # Example: add a real notification channel for humans.
+  # - name: slack
+  #   slack_configs:
+  #     - api_url: https://hooks.slack.com/services/XXX/YYY/ZZZ
+  #       channel: "#alerts"
+  #       send_resolved: true

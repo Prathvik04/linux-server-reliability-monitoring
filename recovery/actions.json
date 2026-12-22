@@ -1,0 +1,11 @@
+{
+  "ServiceDown": {
+    "action": "restart_container",
+    "label": "service",
+    "targets": {
+      "demo-web": "sysmon-demo-web"
+    },
+    "cooldown_seconds": 30,
+    "max_restarts_per_hour": 3
+  }
+}
